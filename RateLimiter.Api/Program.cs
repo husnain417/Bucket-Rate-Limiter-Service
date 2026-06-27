@@ -1,5 +1,11 @@
-var builder = WebApplication.CreateBuilder(args);
+using RateLimiter.Core;
+using RateLimiter.Infrastructure;
+using StackExchange.Redis;
 
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<IConnectionMultiplexer>(
+    ConnectionMultiplexer.Connect("localhost:6380"));
+builder.Services.AddSingleton<IRateLimiterStore, RedisRateLimiterStore>();
 // Add services to the container.
 
 builder.Services.AddControllers();

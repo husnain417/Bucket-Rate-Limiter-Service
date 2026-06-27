@@ -78,6 +78,30 @@
         "build": {
           "buildTransitive/net8.0/_._": {}
         }
+      },
+      "RateLimiter.Core/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "compile": {
+          "bin/placeholder/RateLimiter.Core.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/RateLimiter.Core.dll": {}
+        }
+      },
+      "RateLimiter.Infrastructure/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v10.0",
+        "dependencies": {
+          "RateLimiter.Core": "1.0.0",
+          "StackExchange.Redis": "3.0.0"
+        },
+        "compile": {
+          "bin/placeholder/RateLimiter.Infrastructure.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/RateLimiter.Infrastructure.dll": {}
+        }
       }
     }
   },
@@ -188,11 +212,23 @@
         "system.io.hashing.nuspec",
         "useSharedDesignerContext.txt"
       ]
+    },
+    "RateLimiter.Core/1.0.0": {
+      "type": "project",
+      "path": "../RateLimiter.Core/RateLimiter.Core.csproj",
+      "msbuildProject": "../RateLimiter.Core/RateLimiter.Core.csproj"
+    },
+    "RateLimiter.Infrastructure/1.0.0": {
+      "type": "project",
+      "path": "../RateLimiter.Infrastructure/RateLimiter.Infrastructure.csproj",
+      "msbuildProject": "../RateLimiter.Infrastructure/RateLimiter.Infrastructure.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net10.0": [
       "Microsoft.AspNetCore.OpenApi >= 10.0.9",
+      "RateLimiter.Core >= 1.0.0",
+      "RateLimiter.Infrastructure >= 1.0.0",
       "StackExchange.Redis >= 3.0.0"
     ]
   },
@@ -221,7 +257,14 @@
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
-          "projectReferences": {}
+          "projectReferences": {
+            "/Users/oooo/Dev/per/backend projs/RateLimiter.Core/RateLimiter.Core.csproj": {
+              "projectPath": "/Users/oooo/Dev/per/backend projs/RateLimiter.Core/RateLimiter.Core.csproj"
+            },
+            "/Users/oooo/Dev/per/backend projs/RateLimiter.Infrastructure/RateLimiter.Infrastructure.csproj": {
+              "projectPath": "/Users/oooo/Dev/per/backend projs/RateLimiter.Infrastructure/RateLimiter.Infrastructure.csproj"
+            }
+          }
         }
       },
       "warningProperties": {
