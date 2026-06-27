@@ -2,4 +2,5 @@
   <Project Path="RateLimiter.Api/RateLimiter.Api.csproj" />
   <Project Path="RateLimiter.Core/RateLimiter.Core.csproj" />
   <Project Path="RateLimiter.Infrastructure/RateLimiter.Infrastructure.csproj" />
+  <Project Path="RateLimiter.Tests/RateLimiter.Tests.csproj" />
 </Solution>

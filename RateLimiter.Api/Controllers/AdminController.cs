@@ -3,23 +3,30 @@ using RateLimiter.Core;
 
 namespace RateLimiter.Api.Controllers;
 
+/// <summary>
+/// Administrative API Controller for configuring client rate limit rules.
+/// </summary>
 [ApiController]
 [Route("admin")]
 public class AdminController : ControllerBase
 {
     private readonly IRateLimiterStore _store;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AdminController"/> class.
+    /// </summary>
+    /// <param name="store">The rate limiter store.</param>
     public AdminController(IRateLimiterStore store)
     {
         _store = store;
     }
 
-    // PUT /admin/clients/{clientKey}/config
-    // Takes clientKey from the URL route, and the rest of the config from the body.
-    // Steps:
-    //   1. build a ClientConfig from the route clientKey + body fields
-    //   2. call _store.SetConfigAsync(config)
-    //   3. return something sensible (200 OK with the saved config?)
+    /// <summary>
+    /// Sets or updates the rate limit configuration for a specific client.
+    /// </summary>
+    /// <param name="clientKey">The unique key of the client to configure.</param>
+    /// <param name="request">The configuration settings.</param>
+    /// <returns>HTTP 200 OK with the applied configuration.</returns>
     [HttpPut("clients/{clientKey}/config")]
     public async Task<IActionResult> SetConfig(string clientKey, [FromBody] SetConfigRequest request)
     {

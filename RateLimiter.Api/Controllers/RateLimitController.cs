@@ -3,24 +3,29 @@ using RateLimiter.Core;
 
 namespace RateLimiter.Api.Controllers;
 
+/// <summary>
+/// API Controller for evaluating client rate limits.
+/// </summary>
 [ApiController]
 [Route("ratelimit")]
 public class RateLimitController : ControllerBase
 {
     private readonly IRateLimiterStore _store;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RateLimitController"/> class.
+    /// </summary>
+    /// <param name="store">The rate limiter store.</param>
     public RateLimitController(IRateLimiterStore store)
     {
         _store = store;
     }
 
-    // POST /ratelimit/check
-    // body: { "clientKey": "client-123" }
-    // Steps inside:
-    //   1. look up the client's config via _store.GetConfigAsync
-    //      - if null, use some sensible default ClientConfig
-    //   2. call _store.CheckAsync(clientKey, config, nowUnixMillis)
-    //   3. return the RateLimitResult (Ok() if allowed, TooManyRequests-ish if not)
+    /// <summary>
+    /// Evaluates rate limit status for a given client key.
+    /// </summary>
+    /// <param name="request">The rate limit check request containing the client key.</param>
+    /// <returns>HTTP 200 OK with details if allowed; HTTP 429 Too Many Requests if limited.</returns>
     [HttpPost("check")]
     public async Task<IActionResult> Check([FromBody] CheckRequest request)
     {
@@ -59,7 +64,13 @@ public class RateLimitController : ControllerBase
     }
 }
 
+/// <summary>
+/// Data transfer object for the client key rate limit verification request.
+/// </summary>
 public class CheckRequest
 {
+    /// <summary>
+    /// Gets or sets the unique client identifier key.
+    /// </summary>
     public string ClientKey { get; set; } = default!;
 }

@@ -1,22 +1,29 @@
 namespace RateLimiter.Core;
 
+/// <summary>
+/// Defines the storage contract for rate limiter state and client configurations.
+/// </summary>
 public interface IRateLimiterStore
 {
-    // 1. Check if a request from this client is allowed right now.
-    //    Needs: the client's key (to look up their bucket state)
-    //           the client's config (rate/burst/mode, to know the rules)
-    //           the current time (to do refill math)
-    //    Returns (eventually): a RateLimitResult
+    /// <summary>
+    /// Checks if a request from the specified client is permitted based on the provided configuration and current timestamp.
+    /// </summary>
+    /// <param name="clientKey">The unique identifier of the client.</param>
+    /// <param name="config">The rate limiter rules for the client.</param>
+    /// <param name="nowUnixMillis">The current time in Unix epoch milliseconds.</param>
+    /// <returns>A <see cref="RateLimitResult"/> containing the outcome of the limit check.</returns>
     Task<RateLimitResult> CheckAsync(string clientKey, ClientConfig config, long nowUnixMillis);
 
-    
-
-    // 2. Fetch a client's stored config. Might not exist yet (new client),
-    //    hence the nullable return type.
+    /// <summary>
+    /// Fetches the stored rate limit configuration for the specified client.
+    /// </summary>
+    /// <param name="clientKey">The unique identifier of the client.</param>
+    /// <returns>The <see cref="ClientConfig"/> if found; otherwise, null.</returns>
     Task<ClientConfig?> GetConfigAsync(string clientKey);
 
-    // 3. Save/overwrite a client's config (used by admin endpoint).
-    //    The config object itself already contains ClientKey, so no
-    //    separate key parameter is needed.
+    /// <summary>
+    /// Saves or overwrites the rate limit configuration for a client.
+    /// </summary>
+    /// <param name="config">The client configuration to save.</param>
     Task SetConfigAsync(ClientConfig config);
 }

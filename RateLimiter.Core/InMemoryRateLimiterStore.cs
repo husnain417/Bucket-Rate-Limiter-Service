@@ -2,6 +2,10 @@ using System.Collections.Concurrent;
 
 namespace RateLimiter.Core;
 
+/// <summary>
+/// An in-memory, thread-safe implementation of <see cref="IRateLimiterStore"/>.
+/// Useful for testing, local execution, or single-instance applications.
+/// </summary>
 public class InMemoryRateLimiterStore : IRateLimiterStore
 {
     private readonly ConcurrentDictionary<string, TokenBucketState> _buckets = new();
@@ -13,6 +17,7 @@ public class InMemoryRateLimiterStore : IRateLimiterStore
         public long LastRefillUnixMillis { get; set; }
     }
 
+    /// <inheritdoc/>
     public Task<RateLimitResult> CheckAsync(string clientKey, ClientConfig config, long nowUnixMillis)
     {
         var state = _buckets.GetOrAdd(clientKey, key => new TokenBucketState
@@ -33,12 +38,14 @@ public class InMemoryRateLimiterStore : IRateLimiterStore
         }
     }
 
+    /// <inheritdoc/>
     public Task<ClientConfig?> GetConfigAsync(string clientKey)
     {
         _configs.TryGetValue(clientKey, out var config);
         return Task.FromResult<ClientConfig?>(config);
     }
 
+    /// <inheritdoc/>
     public Task SetConfigAsync(ClientConfig config)
     {
         _configs[config.ClientKey] = config;

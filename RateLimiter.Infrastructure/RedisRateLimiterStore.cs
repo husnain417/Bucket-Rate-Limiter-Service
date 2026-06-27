@@ -4,21 +4,39 @@ using RateLimiter.Core;
 
 namespace RateLimiter.Infrastructure;
 
+/// <summary>
+/// Represents the internal raw state of a Token Bucket stored in Redis.
+/// </summary>
 public class BucketState
 {
+    /// <summary>
+    /// Gets or sets the remaining number of tokens.
+    /// </summary>
     public double Tokens { get; set; }
+
+    /// <summary>
+    /// Gets or sets the Unix epoch timestamp in milliseconds when the bucket was last refilled.
+    /// </summary>
     public long LastRefillUnixMillis { get; set; }
 }
 
+/// <summary>
+/// A Redis-backed implementation of <see cref="IRateLimiterStore"/> supporting atomic Token Bucket checks (via Lua script) and Sliding Window checks.
+/// </summary>
 public class RedisRateLimiterStore : IRateLimiterStore
 {
     private readonly IDatabase _db;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RedisRateLimiterStore"/> class.
+    /// </summary>
+    /// <param name="redis">The Redis connection multiplexer.</param>
     public RedisRateLimiterStore(IConnectionMultiplexer redis)
     {
         _db = redis.GetDatabase();
     }
 
+    /// <inheritdoc/>
     public async Task<ClientConfig?> GetConfigAsync(string clientKey)
     {
         var value = await _db.StringGetAsync($"config:{clientKey}");
@@ -32,6 +50,7 @@ public class RedisRateLimiterStore : IRateLimiterStore
         }
     }
 
+    /// <inheritdoc/>
     public async Task SetConfigAsync(ClientConfig config)
     {
         var json = JsonSerializer.Serialize(config);
@@ -74,6 +93,7 @@ public class RedisRateLimiterStore : IRateLimiterStore
     return {allowed, tostring(tokens), tostring(lastRefill)}
 ";
 
+    /// <inheritdoc/>
     public async Task<RateLimitResult> CheckAsync(string clientKey, ClientConfig config, long nowUnixMillis)
     {
         if (config.Mode == RateLimitMode.SlidingWindow)
@@ -105,6 +125,13 @@ public class RedisRateLimiterStore : IRateLimiterStore
         };
     }
 
+    /// <summary>
+    /// Performs a sliding window rate limit check using a Redis sorted set within a transaction.
+    /// </summary>
+    /// <param name="clientKey">The client identifier.</param>
+    /// <param name="config">The rate limit config.</param>
+    /// <param name="nowUnixMillis">The current timestamp in Unix epoch milliseconds.</param>
+    /// <returns>A <see cref="RateLimitResult"/>.</returns>
     private async Task<RateLimitResult> CheckSlidingWindowAsync(string clientKey, ClientConfig config, long nowUnixMillis)
     {
         var key = $"window:{clientKey}";
